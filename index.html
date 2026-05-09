@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Paper Search Engine</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e0e0e0; min-height: 100vh; }
+
+    header { background: #1a1d27; padding: 20px 40px; border-bottom: 1px solid #2a2d3a; display: flex; align-items: center; gap: 12px; }
+    header h1 { font-size: 20px; font-weight: 600; color: #fff; }
+    header span { font-size: 13px; color: #6b7280; }
+
+    .hero { text-align: center; padding: 60px 20px 40px; }
+    .hero h2 { font-size: 36px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+    .hero p { color: #6b7280; font-size: 15px; margin-bottom: 32px; }
+
+    .search-box { display: flex; gap: 10px; max-width: 680px; margin: 0 auto; }
+    .search-box input {
+      flex: 1; padding: 14px 20px; border-radius: 10px;
+      border: 1px solid #2a2d3a; background: #1a1d27;
+      color: #fff; font-size: 15px; outline: none;
+      transition: border .2s;
+    }
+    .search-box input:focus { border-color: #6366f1; }
+    .search-box button {
+      padding: 14px 28px; background: #6366f1; color: #fff;
+      border: none; border-radius: 10px; font-size: 15px;
+      cursor: pointer; font-weight: 500; transition: background .2s;
+    }
+    .search-box button:hover { background: #4f46e5; }
+
+    .qa-box { display: flex; gap: 10px; max-width: 680px; margin: 16px auto 0; }
+    .qa-box input {
+      flex: 1; padding: 14px 20px; border-radius: 10px;
+      border: 1px solid #2a2d3a; background: #1a1d27;
+      color: #fff; font-size: 15px; outline: none;
+      transition: border .2s;
+    }
+    .qa-box input:focus { border-color: #10b981; }
+    .qa-box button {
+      padding: 14px 28px; background: #10b981; color: #fff;
+      border: none; border-radius: 10px; font-size: 15px;
+      cursor: pointer; font-weight: 500; transition: background .2s;
+    }
+    .qa-box button:hover { background: #059669; }
+
+    .filters { display: flex; gap: 10px; max-width: 680px; margin: 14px auto 0; justify-content: center; flex-wrap: wrap; }
+    .filters select {
+      padding: 8px 14px; background: #1a1d27; border: 1px solid #2a2d3a;
+      color: #9ca3af; border-radius: 8px; font-size: 13px; cursor: pointer;
+    }
+
+    .stats-bar { text-align: center; margin-top: 16px; font-size: 13px; color: #4b5563; }
+
+    .results { max-width: 780px; margin: 40px auto; padding: 0 20px; }
+
+    .result-card {
+      background: #1a1d27; border: 1px solid #2a2d3a;
+      border-radius: 12px; padding: 24px; margin-bottom: 16px;
+      transition: border .2s, transform .2s;
+    }
+    .result-card:hover { border-color: #6366f1; transform: translateY(-2px); }
+
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+    .card-title { font-size: 16px; font-weight: 600; color: #fff; line-height: 1.4; }
+    .rank-badge {
+      background: #6366f1; color: #fff; font-size: 11px;
+      padding: 3px 10px; border-radius: 20px; white-space: nowrap; font-weight: 500;
+    }
+
+    .card-meta { display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+    .meta-item { font-size: 12px; color: #6b7280; }
+    .meta-item span { color: #9ca3af; }
+
+    .card-abstract { font-size: 13px; color: #9ca3af; line-height: 1.6; }
+
+    .citation-pill {
+      display: inline-block; background: #1e2433;
+      border: 1px solid #2a2d3a; color: #6366f1;
+      font-size: 11px; padding: 2px 10px; border-radius: 20px; margin-top: 12px;
+    }
+
+    .qa-answer {
+      background: #1a1d27; border: 1px solid #10b981;
+      border-radius: 12px; padding: 24px; margin-bottom: 16px;
+    }
+    .qa-label { font-size: 12px; color: #10b981; margin-bottom: 12px; font-weight: 600; }
+    .qa-text { font-size: 15px; color: #e0e0e0; line-height: 1.7; margin-bottom: 20px; white-space: pre-wrap; }
+    .qa-sources { border-top: 1px solid #2a2d3a; padding-top: 16px; }
+    .qa-sources-label { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
+    .qa-source-item { font-size: 12px; color: #6b7280; margin-top: 6px; }
+
+    .loading { text-align: center; padding: 60px; color: #6b7280; }
+    .loading .spinner {
+      width: 36px; height: 36px; border: 3px solid #2a2d3a;
+      border-top-color: #6366f1; border-radius: 50%;
+      animation: spin .8s linear infinite; margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty { text-align: center; padding: 60px; color: #6b7280; }
+    .empty h3 { font-size: 18px; color: #9ca3af; margin-bottom: 8px; }
+
+    .result-count { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+    .result-count span { color: #6366f1; font-weight: 600; }
+
+    .section-label {
+      text-align: center; font-size: 12px; color: #4b5563;
+      margin: 12px 0 0; letter-spacing: 1px; text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔬 ResearchFind</h1>
+  <span>Semantic Paper Search Engine + AI Q&A</span>
+</header>
+
+<div class="hero">
+  <h2>Find Research Papers</h2>
+  <p>Semantic search over 3500+ papers — finds concepts, not just keywords</p>
+
+  <!-- Search -->
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="e.g. neural networks for image recognition..." />
+    <button onclick="search()">Search</button>
+  </div>
+  <p class="section-label">— or ask a question —</p>
+
+  <!-- Q&A -->
+  <div class="qa-box">
+    <input type="text" id="qaInput" placeholder="e.g. What are the main challenges in deep learning?" />
+    <button onclick="askQuestion()">Ask AI</button>
+  </div>
+
+  <div class="filters">
+    <select id="numResults">
+      <option value="5">5 results</option>
+      <option value="10">10 results</option>
+      <option value="20">20 results</option>
+    </select>
+  </div>
+
+  <div class="stats-bar" id="statsBar">Loading stats...</div>
+</div>
+
+<div class="results" id="results"></div>
+
+<script>
+  const API = "http://127.0.0.1:8000";
+
+  // Load stats on startup
+  fetch(`${API}/stats`)
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById("statsBar").textContent =
+        `${d.total_papers} papers indexed · Model: ${d.model}`;
+    })
+    .catch(() => {
+      document.getElementById("statsBar").textContent = "Could not connect to API";
+    });
+
+  // Enter key for search
+  document.getElementById("searchInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") search();
+  });
+
+  // Enter key for Q&A
+  document.getElementById("qaInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") askQuestion();
+  });
+
+  function search() {
+    const query = document.getElementById("searchInput").value.trim();
+    const n = document.getElementById("numResults").value;
+    if (!query) return;
+
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = `
+      <div class="loading">
+        <div class="spinner"></div>
+        Searching papers...
+      </div>`;
+
+    fetch(`${API}/search?query=${encodeURIComponent(query)}&n=${n}`)
+      .then(r => r.json())
+      .then(data => renderResults(data))
+      .catch(() => {
+        resultsDiv.innerHTML = `
+          <div class="empty">
+            <h3>Could not connect to API</h3>
+            <p>Make sure your FastAPI server is running on port 8000</p>
+          </div>`;
+      });
+  }
+
+  function askQuestion() {
+    const question = document.getElementById("qaInput").value.trim();
+    if (!question) return;
+
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = `
+      <div class="loading">
+        <div class="spinner" style="border-top-color:#10b981;"></div>
+        AI is reading the papers...
+      </div>`;
+
+    fetch(`${API}/qa?question=${encodeURIComponent(question)}`)
+      .then(r => r.json())
+      .then(data => {
+        let sourcesHtml = data.sources.map(s =>
+          `<div class="qa-source-item">📄 ${s.title} (${s.year})</div>`
+        ).join("");
+
+        resultsDiv.innerHTML = `
+          <div class="qa-answer">
+            <div class="qa-label">🤖 AI Answer</div>
+            <div class="qa-text">${data.answer}</div>
+            <div class="qa-sources">
+              <div class="qa-sources-label">Sources:</div>
+              ${sourcesHtml}
+            </div>
+          </div>`;
+      })
+      .catch(() => {
+        resultsDiv.innerHTML = `
+          <div class="empty">
+            <h3>Could not get answer</h3>
+            <p>Make sure API is running on port 8000</p>
+          </div>`;
+      });
+  }
+
+  function renderResults(data) {
+    const div = document.getElementById("results");
+    if (!data.papers.length) {
+      div.innerHTML = `<div class="empty"><h3>No results found</h3><p>Try a different query</p></div>`;
+      return;
+    }
+
+    let html = `<div class="result-count">Showing <span>${data.papers.length}</span> results for "<span>${data.query}</span>"</div>`;
+
+    data.papers.forEach(p => {
+      html += `
+        <div class="result-card">
+          <div class="card-header">
+            <div class="card-title">${p.title}</div>
+            <div class="rank-badge">#${p.rank}</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item">👤 <span>${p.authors}</span></div>
+            <div class="meta-item">📅 <span>${p.year}</span></div>
+          </div>
+          <div class="card-abstract">${p.abstract}</div>
+          <div class="citation-pill">📊 ${parseInt(p.citationCount).toLocaleString()} citations</div>
+        </div>`;
+    });
+
+    div.innerHTML = html;
+  }
+</script>
+</body>
+</html>
